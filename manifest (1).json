@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "kashta",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "kashta",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "https://zain13pro14-netizen.github.io/kashta/"
+}
