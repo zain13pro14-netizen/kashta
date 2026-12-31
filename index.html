@@ -491,3 +491,30 @@ function handoff(n, next){
 </script>
 </body>
 </html>
+function showConfessionGate(playerName, confessionText, containerEl) {
+  containerEl.innerHTML = `
+    <div class="gate-card">
+      <p class="gate-label">أعطِ الجوال إلى</p>
+      <h2 class="gate-player">${escapeHtml(playerName)}</h2>
+      <button id="revealConfessionBtn" type="button">
+        أنا ${escapeHtml(playerName)} — افتح التحدي
+      </button>
+    </div>
+  `;
+
+  containerEl.querySelector('#revealConfessionBtn').addEventListener('click', () => {
+    containerEl.innerHTML = `
+      <div class="confession-card">
+        <p class="confession-player">${escapeHtml(playerName)}</p>
+        <h3 class="confession-text">${escapeHtml(confessionText)}</h3>
+        <button id="nextConfessionBtn" type="button">تم — الدور التالي</button>
+      </div>
+    `;
+  });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (m) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
