@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كشتة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#17132b; --night2:#0c0918;
+    --ember:#ff7b3a; --ember2:#ffb347;
+    --sand:#f4e6c8; --ink:#fff6e6;
+    --olive:#7a8f4e; --plum:#6d3a6b; --teal:#2f8c86;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--night2);color:var(--ink);
+    font-family:"Tajawal",system-ui,sans-serif;overflow:hidden}
+  body{background:
+    radial-gradient(70% 45% at 50% 115%, rgba(255,123,58,.5), transparent 70%),
+    linear-gradient(#1d1736,#0c0918);}
+  .hidden{display:none!important}
+  .screen{position:fixed;inset:0;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 20px);
+    display:flex;flex-direction:column;overflow:auto;gap:12px}
+  h1{font-size:72px;font-weight:900;margin:0;color:var(--sand);text-align:center;line-height:1;
+    text-shadow:0 0 30px rgba(255,123,58,.55)}
+  h2{font-size:30px;font-weight:900;margin:8px 0;color:var(--sand)}
+  h3{font-size:44px;font-weight:900;margin:14px 0;color:var(--ember2);text-align:center;word-break:break-word}
+  p{font-size:19px;line-height:1.7;margin:6px 0}
+  .small{font-size:15px;opacity:.75}
+  .center{align-items:center;justify-content:center;text-align:center}
+  .btn{display:block;width:100%;padding:16px;border-radius:16px;border:0;font:inherit;font-size:21px;font-weight:700;
+    background:var(--sand);color:#2a1a10;cursor:pointer;margin:0}
+  .btn.ghost{background:transparent;color:var(--sand);border:1.5px solid rgba(244,230,200,.35)}
+  .btn.ember{background:var(--ember);color:#2a1206}
+  .btn:disabled{opacity:.35;cursor:default}
+  .row{display:flex;gap:10px}
+  .row .btn{flex:1}
+  .card{background:rgba(255,246,230,.07);border:1px solid rgba(244,230,200,.15);border-radius:18px;padding:18px;margin:8px 0}
+  .topbar{display:flex;justify-content:space-between;align-items:center}
+  .link{background:none;border:0;color:var(--sand);font:inherit;font-size:17px;padding:8px;cursor:pointer;opacity:.85}
+  input[type=text],input:not([type]){width:100%;padding:14px;border-radius:14px;border:1.5px solid rgba(244,230,200,.25);
+    background:rgba(0,0,0,.25);color:var(--ink);font:inherit;font-size:19px;margin:6px 0}
+  input:focus{outline:2px solid var(--ember2)}
+  .pill{display:inline-block;padding:6px 14px;border-radius:99px;background:rgba(255,179,71,.18);color:var(--ember2);font-size:15px;font-weight:700}
+  .gamecard{text-align:right;cursor:pointer;border:1px solid rgba(244,230,200,.2);background:rgba(255,246,230,.06);
+    color:var(--ink);border-radius:18px;padding:16px;font:inherit;width:100%}
+  .gamecard b{font-size:24px;color:var(--sand);display:block;margin-bottom:4px}
+  .gamecard span{font-size:16px;opacity:.8}
+  .gamecard:disabled{opacity:.4}
+  #intro{position:fixed;inset:0;background:#000;z-index:50}
+  #introVideo{width:100%;height:100%;object-fit:contain;background:#000}
+  #skipBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);left:16px;z-index:2;
+    background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:8px 16px;font:inherit;font-size:16px}
+  #introTap{position:absolute;inset:auto 0 40px 0;text-align:center;font-size:20px;color:#fff;opacity:.9;animation:blink 1.4s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  #handoff{position:fixed;inset:0;z-index:40;background:rgba(12,9,24,.97);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;padding:24px;text-align:center;gap:18px}
+  #wheel{display:block;margin:0 auto;max-width:86vw;height:auto}
+  #pointer{width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid var(--ember2);margin:0 auto -8px;position:relative;z-index:2}
+  .flame{width:90px;height:90px;margin:0 auto;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;
+    background:radial-gradient(circle at 50% 70%,#fff3c4,var(--ember2) 40%,var(--ember) 70%,transparent 72%);
+    filter:drop-shadow(0 0 22px rgba(255,123,58,.7));animation:flick 2.6s ease-in-out infinite}
+  @keyframes flick{50%{transform:scale(1.06) rotate(-2deg)}}
+  .timer{font-size:54px;font-weight:900;color:var(--ember2);text-align:center;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+
+<!-- Intro -->
+<div id="intro">
+  <video id="introVideo" playsinline webkit-playsinline src="intro.mp4"></video>
+  <button id="skipBtn">تخطي</button>
+  <div id="introTap" class="hidden">اضغط للتشغيل</div>
+</div>
+
+<audio id="bgm" src="music.mp4" loop preload="auto"></audio>
+
+<!-- Splash -->
+<section id="splash" class="screen center hidden">
+  <div class="flame"></div>
+  <h2 style="margin-top:24px">هذي اللعبة كلها مصنوعة بالذكاء الاصطناعي</h2>
+  <button class="btn" id="splashNext" style="max-width:320px;margin:20px auto 0">يلا</button>
+</section>
+
+<!-- Menu -->
+<section id="menu" class="screen hidden">
+  <div class="topbar"><span></span><button class="link" id="muteBtn">🔊 الصوت</button></div>
+  <div style="flex:1" class="center">
+    <h1>كشتة</h1>
+    <p class="small" style="margin-top:14px">ألعاب الجلسة مع الشلة</p>
+  </div>
+  <button class="btn" id="startBtn">ابدأ اللعب</button>
+  <button class="btn ghost" id="creditsBtn">الكريدت</button>
+  <button class="btn ghost" id="exitBtn">خروج</button>
+</section>
+
+<!-- Credits -->
+<section id="credits" class="screen hidden">
+  <div class="topbar"><button class="link" data-back="menu">رجوع</button><span></span></div>
+  <div style="flex:1" class="center">
+    <h2>الكريدت</h2>
+    <div class="card" style="width:100%;text-align:center">
+      <p>موسيقى: <b>جيميناي</b></p>
+      <p>البرمجة: <b>كلاود</b></p>
+      <p>المطور: <b>زين</b></p>
+    </div>
+  </div>
+</section>
+
+<!-- Exit -->
+<section id="exitScreen" class="screen center hidden">
+  <div class="flame"></div>
+  <h2 style="margin-top:24px">شكراً إنك لعبت كشتة</h2>
+  <button class="btn ghost" data-back="menu" style="max-width:320px;margin:20px auto 0">رجوع للقائمة</button>
+</section>
+
+<!-- Players setup -->
+<section id="setup" class="screen hidden">
+  <div class="topbar"><button class="link" data-back="menu">رجوع</button><span class="pill">من 2 إلى 6 لاعبين</span></div>
+  <h2>اللاعبين</h2>
+  <div id="playerInputs"></div>
+  <div class="row">
+    <button class="btn ghost" id="addPlayer">إضافة لاعب</button>
+    <button class="btn ghost" id="removePlayer">حذف لاعب</button>
+  </div>
+  <div class="card">
+    <p class="small">طريقة اللعب (للألعاب اللي فيها معلومات سرية):</p>
+    <label style="display:block;margin:8px 0"><input type="radio" name="hand" value="pass" checked> أعطي الجوال لكل لاعب</label>
+    <label style="display:block;margin:8px 0"><input type="radio" name="hand" value="here"> خليه هيك (بدون تسليم)</label>
+  </div>
+  <div style="flex:1"></div>
+  <button class="btn" id="toGames">التالي</button>
+</section>
+
+<!-- Games -->
+<section id="games" class="screen hidden">
+  <div class="topbar"><button class="link" data-back="setup">رجوع</button><span></span></div>
+  <h2>اختار اللعبة</h2>
+  <p class="small" id="gamesMsg"></p>
+  <button class="gamecard" data-game="confess"><b>تحدي الاعترافات</b><span>عجلة تختار لاعب، وإذا طلع عليك سؤال محرج جاوب بصدق</span></button>
+  <button class="gamecard" data-game="under" data-min="3"><b>برا السالفة</b><span>لاعب واحد برا السالفة. لازم 3 لاعبين أو أكثر</span></button>
+  <button class="gamecard" data-game="noword"><b>ولا كلمة</b><span>وصف الكلمة من غير ما تقول ولا كلمة منها</span></button>
+</section>
+
+<!-- Confessions -->
+<section id="confess" class="screen hidden">
+  <div class="topbar"><button class="link" data-back="games">رجوع</button><span></span></div>
+  <div id="wheelWrap" style="margin-top:8px">
+    <div id="pointer"></div>
+    <canvas id="wheel" width="600" height="600"></canvas>
+  </div>
+  <div class="card center" id="confessBox" style="min-height:150px">
+    <p>لف العجلة واعرف مين يجاوب</p>
+  </div>
+  <button class="btn" id="spinBtn">لف العجل</button>
+</section>
+
+<!-- Undercover -->
+<section id="under" class="screen hidden">
+  <div class="topbar"><button class="link" data-back="games">رجوع</button><span></span></div>
+  <div id="ucCats">
+    <h2>اختار الفئة</h2>
+    <button class="btn ghost" data-cat="football">كرة قدم (لاعبين)</button>
+    <button class="btn ghost" data-cat="kpop">كيبوب (فرق وأسماء)</button>
+    <button class="btn ghost" data-cat="gaming">جيمنج (شخصيات وألعاب)</button>
+    <button class="btn ghost" data-cat="clothes">ملابس</button>
+    <button class="btn ghost" data-cat="animals">حيوانات</button>
+  </div>
+  <div id="ucPlay" class="hidden" style="flex:1;display:flex;flex-direction:column;gap:12px">
+    <p class="small" id="ucInfo"></p>
+    <div class="card center" id="ucCard" style="flex:1;min-height:180px"></div>
+    <button class="btn" id="ucBtn">التالي</button>
+    <button class="btn ghost" id="ucBtn2" class="hidden" style="display:none">تغيير الفئة</button>
+  </div>
+</section>
+
+<!-- No word -->
+<section id="noword" class="screen hidden">
+  <div class="topbar"><button class="link" data-back="games">رجوع</button><span id="nwScore" class="pill"></span></div>
+  <div class="card center" id="nwCard" style="flex:1;min-height:220px"></div>
+  <button class="btn" id="nwBtn">جاهز</button>
+  <div class="row" id="nwRow" style="display:none">
+    <button class="btn" id="nwOk">صح</button>
+    <button class="btn ghost" id="nwSkip">تخطي</button>
+  </div>
+</section>
+
+<!-- Handoff overlay -->
+<div id="handoff" class="hidden">
+  <p class="small">الجوال عند</p>
+  <h2 id="hoName"></h2>
+  <button class="btn" id="hoBtn" style="max-width:340px">جاهز، أنا اللي أشوف</button>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const show = id => document.querySelectorAll('.screen').forEach(s => s.id===id ? s.classList.remove('hidden') : s.classList.add('hidden'));
+
+/* ---------- state ---------- */
+const S = { players:['','','',], handoff:true, uc:null, nw:null, spinning:false };
+const COLORS = ['#ff7b3a','#f4e6c8','#7a8f4e','#6d3a6b','#2f8c86','#ffb347'];
+
+const name = i => (S.players[i]||'').trim() || ('لاعب ' + (i+1));
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+/* ---------- content ---------- */
+const CONFESS_Q = [
+  'آخر مرة كذبت على أهلك؟ وش كانت الكذبة؟',
+  'وش أكثر شي تخاف ينعرف عنك؟',
+  'مين آخر شخص حطيت له لايك بالغلط؟',
+  'وش آخر شي بحثت عنه في جوالك وما تبي أحد يعرفه؟',
+  'أكثر شخص تتمنى تكون مكانه بدون ما يعرف؟',
+  'وش أغرب عادة عندك لما تكون لوحدك؟',
+  'آخر مرة بكيت وش كان السبب؟',
+  'وش أكثر شي تحسد عليه أحد من الشلة؟',
+  'تحب أحد من الجلسة؟ (ولو بشكل بسيط)',
+  'وش آخر شي اشتريته وندمت عليه؟',
+  'آخر مرة تأخرت عن شي مهم، وش كانت حجتك؟',
+  'لو تقدر تمسح موقف واحد من حياتك، وش يكون؟',
+  'وش أكثر شي تتكلم فيه لما تكون متوتر؟',
+  'وش أول شي تسويه إذا صرت مليونير اليوم؟',
+  'وش أكثر مقطع تشوفه بالغلط مرات وتضحك عليه؟',
+  'مين من الشلة تتمنى يطلع معك في رحلة لوحدكم؟',
+  'وش أكثر شي تكرهه في نفسك؟',
+  'آخر مرة تكلمت على أحد وراه وش قلت؟',
+  'وش أكثر شي تفكر فيه قبل النوم؟',
+  'لو تخليك الشلة تسوي تحدي واحد لمدة يوم، وش تختار؟'
+];
+const UC = {
+  football:{label:'كرة قدم', words:['ميسي','رونالدو','صلاح','نيمار','مبابي','هالاند','بنزيما','مودريتش','فان دايك','كفاني','دي بروين','فينيسيوس']},
+  kpop:{label:'كيبوب', words:['BTS','BLACKPINK','EXO','NCT','Stray Kids','TWICE','SEVENTEEN','Jungkook','Jisoo','Lisa','Rosé','Jin','Suga','Jennie']},
+  gaming:{label:'جيمنج', words:['ماريو','سونيك','فورتنايت','ماينكرافت','ليغ أوف ليجندز','ببجي','كريتوس','لارا كروفت','بوكيمون','فري فاير','كول أوف ديوتي','زيلدا','باك مان','فيفا']},
+  clothes:{label:'ملابس', words:['دشداشة','شماغ','غترة','عباية','بشت','ثوب','بنطلون','قميص','جاكيت','هودي','تيشيرت','فستان','جزمة','حذاء رياضي']},
+  animals:{label:'حيوانات', words:['قطة','كلب','جمل','نعامة','أسد','فيل','زرافة','دلفين','صقر','غزال','بطريق','ضب','حصان','ذئب']}
+};
+const NW_WORDS = ['كلب','قهوة','نار','خيمة','بحر','شاي','جمل','مطر','سيارة','تلفزيون','سمكة','بطيخ','قمر','مدرسة','طبيب','نجمة','كرسي','ساعة','تمر','حليب','ثلج','مسجد','طائرة','نخلة','ورد','صحراء','مطبخ','بيتزا','عرس','فرح'];
+
+/* ---------- intro, splash, music ---------- */
+const intro = $('introVideo');
+let needsTap = false;
+let bgmStarted = false;
+function startMusic(){
+  const b = $('bgm'); b.volume = 0.35;
+  b.play().then(()=>{ bgmStarted = true; }).catch(()=>{});
+}
+function endIntro(){
+  intro.pause();
+  $('intro').classList.add('hidden');
+  startMusic();
+  show('splash');
+}
+intro.addEventListener('ended', endIntro);
+intro.play().catch(()=>{ needsTap = true; $('introTap').classList.remove('hidden'); });
+
+$('intro').addEventListener('click', ()=>{
+  if (needsTap){ needsTap=false; $('introTap').classList.add('hidden'); intro.play(); return; }
+  endIntro();
+});
+$('skipBtn').addEventListener('click', e => { e.stopPropagation(); endIntro(); });
+$('splashNext').addEventListener('click', ()=>{ startMusic(); show('menu'); });
+
+$('muteBtn').addEventListener('click', ()=>{
+  const b=$('bgm'); b.muted=!b.muted;
+  $('muteBtn').textContent = b.muted ? '🔇 الصوت' : '🔊 الصوت';
+});
+
+/* ---------- menu ---------- */
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', ()=>{
+  stopTimers();
+  const t = b.dataset.back;
+  if (t==='games') renderGames();
+  show(t);
+}));
+$('startBtn').addEventListener('click', ()=>{ renderPlayers(); show('setup'); });
+$('creditsBtn').addEventListener('click', ()=>show('credits'));
+$('exitBtn').addEventListener('click', ()=>show('exitScreen'));
+
+/* ---------- setup ---------- */
+function renderPlayers(){
+  const box = $('playerInputs'); box.innerHTML='';
+  S.players.forEach((n,i)=>{
+    const inp = document.createElement('input');
+    inp.type='text'; inp.maxLength=12; inp.value=n; inp.placeholder='اسم اللاعب ' + (i+1);
+    inp.addEventListener('input', ()=>{ S.players[i]=inp.value; });
+    box.appendChild(inp);
+  });
+  $('addPlayer').disabled = S.players.length>=6;
+  $('removePlayer').disabled = S.players.length<=2;
+}
+$('addPlayer').addEventListener('click', ()=>{ if(S.players.length<6){ S.players.push(''); renderPlayers(); } });
+$('removePlayer').addEventListener('click', ()=>{ if(S.players.length>2){ S.players.pop(); renderPlayers(); } });
+$('toGames').addEventListener('click', ()=>{
+  S.handoff = document.querySelector('input[name=hand]:checked').value === 'pass';
+  renderGames(); show('games');
+});
+
+/* ---------- games list ---------- */
+function renderGames(){
+  const n = S.players.length;
+  document.querySelectorAll('.gamecard').forEach(c=>{
+    const min = +(c.dataset.min||2);
+    c.disabled = n < min;
+  });
+  $('gamesMsg').textContent = `عدد اللاعبين: ${n}`;
+}
+document.querySelectorAll('.gamecard').forEach(c=>c.addEventListener('click', ()=>{
+  const g = c.dataset.game;
+  if (g==='confess') startConfess();
+  if (g==='under') startUnder();
+  if (g==='noword') startNoWord();
+}));
+
+/* ---------- confessions ---------- */
+const wheel = $('wheel'), wctx = wheel.getContext('2d');
+let wAngle = 0;
+function drawWheel(){
+  const n = S.players.length, cx=300, cy=300, r=290, slice = 2*Math.PI/n;
+  wctx.clearRect(0,0,600,600);
+  for(let i=0;i<n;i++){
+    const a0 = wAngle + i*slice, a1 = a0 + slice;
+    wctx.beginPath(); wctx.moveTo(cx,cy); wctx.arc(cx,cy,r,a0,a1); wctx.closePath();
+    wctx.fillStyle = COLORS[i%COLORS.length]; wctx.fill();
+    wctx.strokeStyle='#17132b'; wctx.lineWidth=4; wctx.stroke();
+    wctx.save(); wctx.translate(cx,cy); wctx.rotate(a0 + slice/2);
+    wctx.fillStyle = (COLORS[i%COLORS.length]==='#f4e6c8' || COLORS[i%COLORS.length]==='#ffb347') ? '#2a1a10' : '#fff6e6';
+    wctx.font='900 40px Tajawal, sans-serif'; wctx.textAlign='right'; wctx.textBaseline='middle';
+    wctx.fillText(name(i), r-24, 0);
+    wctx.restore();
+  }
+  wctx.beginPath(); wctx.arc(cx,cy,26,0,2*Math.PI); wctx.fillStyle='#17132b'; wctx.fill();
+}
+function winnerIndex(){
+  const n=S.players.length, slice=2*Math.PI/n;
+  let rel = ((-Math.PI/2 - wAngle) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI);
+  return Math.floor(rel/slice) % n;
+}
+function startConfess(){
+  show('confess');
+  $('confessBox').innerHTML = '<p>لف العجلة واعرف مين يجاوب</p>';
+  $('spinBtn').disabled = false;
+  drawWheel();
+}
+$('spinBtn').addEventListener('click', ()=>{
+  if (S.spinning) return;
+  S.spinning = true; $('spinBtn').disabled = true;
+  $('confessBox').innerHTML = '<p>...</p>';
+  const start = wAngle, spin = 2*Math.PI*(6 + Math.random()*4) + Math.random()*2*Math.PI;
+  const dur = 3800, t0 = performance.now();
+  const ease = t => 1 - Math.pow(1-t, 4);
+  function frame(now){
+    const t = Math.min(1, (now-t0)/dur);
+    wAngle = start + spin*ease(t);
+    drawWheel();
+    if (t<1) requestAnimationFrame(frame);
+    else {
+      S.spinning=false; $('spinBtn').disabled=false;
+      const w = winnerIndex();
+      $('confessBox').innerHTML = `<p class="small">الدور على</p><h3>${name(w)}</h3><p>${pick(CONFESS_Q)}</p>`;
+    }
+  }
+  requestAnimationFrame(frame);
+});
+
+/* ---------- برا السالفة ---------- */
+function startUnder(){
+  S.uc = null;
+  $('ucCats').classList.remove('hidden');
+  $('ucPlay').classList.add('hidden');
+  show('under');
+}
+document.querySelectorAll('[data-cat]').forEach(b=>b.addEventListener('click', ()=>{
+  if (S.players.length < 3){ alert('لازم 3 لاعبين على الأقل'); return; }
+  S.uc = { cat:b.dataset.cat };
+  ucNewRound();
+}));
+function ucNewRound(){
+  const c = UC[S.uc.cat];
+  S.uc.word = pick(c.words);
+  S.uc.catLabel = c.label;
+  S.uc.out = Math.floor(Math.random()*S.players.length);
+  $('ucCats').classList.add('hidden');
+  $('ucPlay').classList.remove('hidden');
+  $('ucBtn2').style.display='none';
+  $('ucInfo').textContent = 'الفئة: ' + c.label;
+  ucReveal(0);
+}
+function ucReveal(i){
+  const card = $('ucCard'), btn = $('ucBtn');
+  if (i >= S.players.length) { ucDiscuss(); return; }
+  card.innerHTML = '<p>...</p>'; btn.disabled=true;
+  handoff(name(i), ()=>{
+    btn.disabled=false;
+    card.innerHTML = i===S.uc.out
+      ? '<p>أنت</p><h3>برا السالفة</h3><p>حاول تعرف الكلمة من النقاش</p>'
+      : `<p>الكلمة</p><h3>${S.uc.word}</h3><p class="small">الفئة: ${S.uc.catLabel}</p>`;
+    btn.textContent = 'فهمت، أخفي';
+    btn.onclick = ()=>{ card.innerHTML='<p>أخفِ الشاشة</p>'; ucReveal(i+1); };
+  });
+}
+function ucDiscuss(){
+  const card = $('ucCard'), btn = $('ucBtn');
+  card.innerHTML = '<h2>ابدأوا النقاش</h2><p>لما تخلصون، اضغط كشف</p>';
+  btn.disabled=false; btn.textContent='كشف برا السالفة';
+  btn.onclick = ()=>{
+    card.innerHTML = `<p>برا السالفة كان</p><h3>${name(S.uc.out)}</h3><p>الكلمة كانت: <b>${S.uc.word}</b></p>`;
+    btn.textContent='جولة جديدة';
+    btn.onclick = ()=>ucNewRound();
+    $('ucBtn2').style.display='block';
+    $('ucBtn2').textContent='تغيير الفئة';
+    $('ucBtn2').onclick = ()=>startUnder();
+  };
+}
+
+/* ---------- ولا كلمة ---------- */
+function startNoWord(){
+  const n = S.players.length;
+  S.nw = { t:0, total:n*2, score:Array(n).fill(0), pool:shuffle(NW_WORDS), word:null, left:60, timer:null, state:'idle' };
+  show('noword');
+  nwTurn();
+}
+function nwTurn(){
+  const nw=S.nw, n=S.players.length;
+  $('nwRow').style.display='none';
+  $('nwScore').textContent = `الدور ${nw.t+1} من ${nw.total}`;
+  if (nw.t >= nw.total){ nwEnd(); return; }
+  const p = nw.t % n;
+  $('nwCard').innerHTML = `<p>الدور على</p><h3>${name(p)}</h3><p class="small">وصف الكلمة من غير ما تقول أي كلمة منها</p>`;
+  const btn=$('nwBtn'); btn.style.display='block'; btn.textContent='جاهز';
+  btn.onclick = ()=> handoff(name(p), ()=>nwStartWord(p));
+}
+function nwStartWord(p){
+  const nw=S.nw;
+  $('nwBtn').style.display='none';
+  $('nwRow').style.display='flex';
+  nw.left = 60;
+  nwShowWord(p);
+  nwTick(p);
+  clearInterval(nw.timer);
+  nw.timer = setInterval(()=>nwTick(p), 1000);
+}
+function nwShowWord(p){
+  if (S.nw.pool.length===0) S.nw.pool = shuffle(NW_WORDS);
+  S.nw.word = S.nw.pool.pop();
+  $('nwCard').innerHTML = `<p class="small">${name(p)} يوصف</p><h3>${S.nw.word}</h3><div class="timer" id="nwTimer">${S.nw.left}</div>`;
+}
+function nwTick(p){
+  const nw=S.nw;
+  const el=$('nwTimer'); if (el) el.textContent = nw.left;
+  if (nw.left<=0){
+    clearInterval(nw.timer);
+    $('nwCard').innerHTML = `<h2>انتهى الوقت</h2><p>${name(p)}، الدور خلص</p>`;
+    $('nwRow').style.display='none';
+    const btn=$('nwBtn'); btn.style.display='block'; btn.textContent='الدور التالي';
+    btn.onclick = ()=>{ nw.t++; nwTurn(); };
+    return;
+  }
+  nw.left--;
+}
+$('nwOk').addEventListener('click', ()=>{
+  const nw=S.nw, p = nw.t % S.players.length;
+  nw.score[p]++;
+  $('nwCard').querySelector('.small').textContent = name(p) + ' يوصف';
+  nwShowWord(p);
+  updateNwScore();
+});
+$('nwSkip').addEventListener('click', ()=>{
+  const p = S.nw.t % S.players.length;
+  nwShowWord(p);
+});
+function updateNwScore(){ /* score shown at end */ }
+function nwEnd(){
+  stopTimers();
+  const nw=S.nw;
+  const rows = S.players.map((_,i)=>({n:name(i), s:nw.score[i]})).sort((a,b)=>b.s-a.s);
+  $('nwCard').innerHTML = '<h2>النتيجة</h2>' + rows.map(r=>`<p>${r.n}: <b>${r.s}</b></p>`).join('');
+  $('nwRow').style.display='none';
+  const btn=$('nwBtn'); btn.style.display='block'; btn.textContent='العب مرة ثانية';
+  btn.onclick = ()=>startNoWord();
+}
+function stopTimers(){ if (S.nw && S.nw.timer) clearInterval(S.nw.timer); }
+
+/* ---------- handoff overlay ---------- */
+function handoff(n, next){
+  if (!S.handoff){ next(); return; }
+  $('hoName').textContent = n;
+  $('handoff').classList.remove('hidden');
+  $('hoBtn').onclick = ()=>{ $('handoff').classList.add('hidden'); next(); };
+}
+</script>
+</body>
+</html>
